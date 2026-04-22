@@ -31,14 +31,17 @@ generator = pipeline(
 
 logger.info("Model Loaded Successfully!!!")
 
-def generate_ai_reply(user_text:str) -> str:
+def generate_ai_reply(user_text:str, system_prompt:str=None) -> str:
     if not user_text.strip():
         return "Sorry I didnt catch that"
     
     try:
-        prompt = f"You are a helpful assistant. User said: '{user_text}'. Respond helpfully."
-        response = generator(prompt, max_length=60, num_return_sequences=1, do_sample=True, temperature=0.8)
-        reply = response[0]["generated_text"].split("Respond helpfully")[-1].strip()
+        if system_prompt:
+            prompt = f"{system_prompt}\nUser said: '{user_text}'\nRespond helpfully."
+        else:
+            prompt = f"You are a helpful assistant. User said: '{user_text}'. Respond helpfully."
+        response = generator(prompt, max_length=150, num_return_sequences=1, do_sample=True, temperature=0.8)
+        reply = response[0]["generated_text"].split("Respond helpfully.")[-1].strip()
         return reply
     except Exception as e:
         return f"Error generating reply: {e}"

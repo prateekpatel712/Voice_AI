@@ -67,6 +67,16 @@ def estimate_confidence_from_whisper_result(result:Dict) -> float:
     
     return conf 
 
+def transcribe_numpy_audio(audio_array, model_name: str="small", language: Optional[str]=None) -> str:
+    model = load_model(model_name)
+
+    if language:
+        result = model.transcribe(audio=audio_array, language=language)
+    else:
+        result = model.transcribe(audio=audio_array)
+
+    return result.get("text", "").strip()
+
 def transcribe_audio(audio_path:str, model_name: str="small", language: Optional[str] =None) ->Dict:
     model = load_model(model_name)
 
